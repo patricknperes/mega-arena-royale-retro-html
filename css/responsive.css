@@ -1,0 +1,240 @@
+@media (max-width: 1040px) {
+    .menu-shell {
+        width: min(820px, 100%);
+        grid-template-columns: 1fr;
+    }
+
+    .brand-panel {
+        min-height: auto;
+        border-right: 0;
+        border-bottom: 2px solid rgba(181, 108, 255, .24);
+    }
+
+    .brand-panel h1 {
+        max-width: 650px;
+    }
+
+    .store-grid,
+    .info-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pass-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .game-hud {
+        grid-template-columns: minmax(280px, 390px) minmax(220px, 320px);
+    }
+
+    .ai-panel {
+        top: 186px;
+    }
+}
+
+@media (max-width: 760px) {
+    :root {
+        --screen-gutter: 12px;
+    }
+
+    .screen {
+        padding: 12px;
+    }
+
+    .menu-shell,
+    .content-shell {
+        max-height: calc(100dvh - 24px);
+    }
+
+    .brand-panel,
+    .control-panel,
+    .content-shell {
+        padding: 22px 18px;
+    }
+
+    .brand-panel h1 {
+        font-size: clamp(27px, 9vw, 42px);
+    }
+
+    .brand-panel > p {
+        font-size: 16px;
+    }
+
+    .profile-strip {
+        grid-template-columns: 1fr;
+    }
+
+    .control-panel__heading,
+    .content-header {
+        grid-template-columns: 1fr;
+    }
+
+    .control-panel__heading {
+        flex-direction: column;
+    }
+
+    .content-header {
+        gap: 14px;
+    }
+
+    .currency-chip {
+        width: fit-content;
+    }
+
+    .secondary-actions,
+    .store-grid,
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .result-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tier-row {
+        grid-template-columns: 42px 1fr;
+    }
+
+    .tier-reward--vip {
+        grid-column: 2;
+    }
+
+    .game-hud {
+        inset: 8px 8px auto 8px;
+        grid-template-columns: 1fr;
+        gap: 7px;
+    }
+
+    .objective-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        text-align: left;
+    }
+
+    .objective-card > strong {
+        flex: 1;
+        font-size: 12px;
+    }
+
+    .objective-card .eyebrow {
+        display: none;
+    }
+
+    .objective-card p {
+        margin: 0;
+        font-size: 14px;
+        white-space: nowrap;
+    }
+
+    .ai-panel {
+        top: auto;
+        right: 8px;
+        bottom: 78px;
+        width: min(320px, calc(100vw - 16px));
+        max-height: min(45vh, 420px);
+    }
+
+    .ability-bar {
+        bottom: 8px;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4px;
+        width: calc(100vw - 16px);
+    }
+
+    .ability-slot {
+        grid-template-columns: 1fr;
+        min-width: 0;
+        min-height: 52px;
+        padding: 6px 3px;
+    }
+
+    .ability-slot__key {
+        position: absolute;
+        left: 4px;
+        top: 4px;
+        min-width: 18px;
+        height: 16px;
+        font-size: 7px;
+    }
+
+    .ability-slot__icon {
+        font-size: 19px;
+    }
+
+    .ability-slot strong {
+        font-size: 9px;
+        text-align: center;
+    }
+
+    .ability-slot small {
+        display: none;
+    }
+
+    .toast-region {
+        right: 8px;
+        bottom: 72px;
+        width: calc(100vw - 16px);
+    }
+}
+
+@media (max-width: 480px) {
+    .brand-panel,
+    .control-panel,
+    .content-shell,
+    .dialog-card {
+        padding: 20px 14px;
+    }
+
+    .brand-mark {
+        margin-bottom: 20px;
+    }
+
+    .feature-pills {
+        gap: 5px;
+    }
+
+    .feature-pills span {
+        font-size: 9px;
+    }
+
+    .mode-option {
+        grid-template-columns: 38px 1fr;
+        padding: 10px;
+    }
+
+    .mode-option__icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    .result-grid,
+    .ai-summary-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .hud-card {
+        padding: 10px;
+    }
+
+    .hud-stats span {
+        font-size: 7px;
+    }
+
+    .player-card .hud-card__topline {
+        margin-bottom: 4px;
+    }
+
+    .meter-group {
+        margin-top: 6px;
+    }
+
+    .space-backdrop__planet--left {
+        width: 100px;
+    }
+
+    .space-backdrop__planet--right {
+        width: 62px;
+    }
+}

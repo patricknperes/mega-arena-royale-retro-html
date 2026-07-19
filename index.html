@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090014">
+    <title>Mega Arena Royale — Retro Space Edition</title>
+    <meta name="description" content="Jogo de arena 2D com inteligência artificial em estilo arcade espacial retrô.">
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/effects.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/screens.css">
+    <link rel="stylesheet" href="css/game-ui.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+    <canvas id="gameCanvas" aria-label="Arena do jogo"></canvas>
+
+    <div class="ambient-grid" aria-hidden="true"></div>
+    <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+
+    <header id="gameHud" class="game-hud is-hidden">
+        <section class="hud-card player-card">
+            <div class="hud-card__topline">
+                <div>
+                    <span class="eyebrow">OPERADOR</span>
+                    <strong id="hudPlayerName">Jogador</strong>
+                </div>
+                <span id="hudModeBadge" class="mode-badge">SOLO</span>
+            </div>
+
+            <div class="meter-group">
+                <div class="meter-label"><span>Integridade</span><strong id="hudHpText">100 / 100</strong></div>
+                <div class="meter"><span id="hudHpBar" class="meter__fill meter__fill--hp"></span></div>
+            </div>
+
+            <div class="meter-group">
+                <div class="meter-label"><span>Escudo</span><strong id="hudShieldText">0 / 100</strong></div>
+                <div class="meter"><span id="hudShieldBar" class="meter__fill meter__fill--shield"></span></div>
+            </div>
+
+            <div class="hud-stats">
+                <div><span>Eliminações</span><strong id="hudKills">0</strong></div>
+                <div><span>Restantes</span><strong id="hudAlive">10</strong></div>
+                <div><span>Zona</span><strong id="hudZone">100%</strong></div>
+            </div>
+        </section>
+
+        <section class="hud-card objective-card">
+            <span class="eyebrow">OBJETIVO ATUAL</span>
+            <strong id="hudObjective">Sobreviva e elimine os adversários</strong>
+            <p id="hudMatchClock">00:00</p>
+        </section>
+    </header>
+
+    <aside id="aiPanel" class="ai-panel is-hidden" aria-label="Painel de demonstração da inteligência artificial">
+        <div class="ai-panel__header">
+            <div>
+                <span class="eyebrow">LABORATÓRIO DE IA</span>
+                <h2>Telemetria em tempo real</h2>
+            </div>
+            <button id="btnToggleAiPanel" class="icon-button" type="button" aria-label="Recolher painel de IA">−</button>
+        </div>
+
+        <div class="ai-panel__body">
+            <div class="ai-summary-grid">
+                <div class="ai-metric"><span>Geração</span><strong id="aiGeneration">1</strong></div>
+                <div class="ai-metric"><span>Bot analisado</span><strong id="aiSelectedBot">—</strong></div>
+                <div class="ai-metric"><span>Estado</span><strong id="aiSelectedState">—</strong></div>
+                <div class="ai-metric"><span>Fitness</span><strong id="aiSelectedFitness">0</strong></div>
+            </div>
+
+            <section class="ai-section">
+                <div class="ai-section__title"><span>Máquina de estados</span><small id="aiStateSummary">Sem dados</small></div>
+                <div id="aiStateBars" class="state-bars"></div>
+            </section>
+
+            <section class="ai-section">
+                <div class="ai-section__title"><span>Modelagem do jogador</span><small>Aprendizado online</small></div>
+                <dl class="model-list">
+                    <div><dt>Distância preferida</dt><dd id="modelDistance">—</dd></div>
+                    <div><dt>Esquiva dominante</dt><dd id="modelDodge">—</dd></div>
+                    <div><dt>Busca por caixas</dt><dd id="modelItems">—</dd></div>
+                </dl>
+            </section>
+
+            <section class="ai-section">
+                <div class="ai-section__title"><span>Algoritmos ativos</span><small>Visualização didática</small></div>
+                <div class="algorithm-list">
+                    <label><input id="toggleDebugPaths" type="checkbox" checked><span>A* e caminhos</span></label>
+                    <label><input id="toggleDebugVision" type="checkbox" checked><span>Linha de visão</span></label>
+                    <label><input id="toggleDebugStates" type="checkbox" checked><span>Estados dos bots</span></label>
+                    <label><input id="toggleDebugTargets" type="checkbox"><span>Mira preditiva</span></label>
+                </div>
+            </section>
+
+            <p class="ai-hint">Clique em um bot na arena para inspecioná-lo. Pressione <kbd>I</kbd> para mostrar ou ocultar este painel.</p>
+        </div>
+    </aside>
+
+    <div id="abilityBar" class="ability-bar is-hidden">
+        <button class="ability-slot" data-key="1" type="button">
+            <span class="ability-slot__key">1</span>
+            <span class="ability-slot__icon">⚔</span>
+            <span><strong>Espada</strong><small id="abilitySwordStatus">Bloqueada</small></span>
+        </button>
+        <button class="ability-slot" data-key="2" type="button">
+            <span class="ability-slot__key">2</span>
+            <span class="ability-slot__icon">◉</span>
+            <span><strong>Granada</strong><small id="abilityGrenadeStatus">Bloqueada</small></span>
+        </button>
+        <button class="ability-slot" data-key="3" type="button">
+            <span class="ability-slot__key">3</span>
+            <span class="ability-slot__icon">➤</span>
+            <span><strong>Basuca</strong><small id="abilityRocketStatus">Nível 10 do Titã</small></span>
+        </button>
+        <button id="btnPause" class="ability-slot" type="button">
+            <span class="ability-slot__key">ESC</span>
+            <span class="ability-slot__icon">Ⅱ</span>
+            <span><strong>Pausar</strong><small>Menu da partida</small></span>
+        </button>
+    </div>
+
+    <div id="menuRoot" class="screen-layer">
+        <div class="space-backdrop" aria-hidden="true">
+            <div class="space-backdrop__nebula"></div>
+            <div class="space-backdrop__stars space-backdrop__stars--far"></div>
+            <div class="space-backdrop__stars space-backdrop__stars--near"></div>
+            <div class="space-backdrop__planet space-backdrop__planet--left"></div>
+            <div class="space-backdrop__planet space-backdrop__planet--right"></div>
+            <div class="space-backdrop__orbit"></div>
+            <div class="space-backdrop__scanlines"></div>
+        </div>
+        <section id="screenMain" class="screen is-active">
+            <div class="menu-shell">
+                <div class="brand-panel">
+                    <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+                    <span class="eyebrow">ARCADE DE INTELIGÊNCIA ARTIFICIAL</span>
+                    <h1>Mega Arena<br><em>Royale</em></h1>
+                    <p>Batalhas neon em uma estação espacial onde agentes aprendem, cooperam e evoluem a cada rodada.</p>
+
+                    <div class="feature-pills">
+                        <span>A*</span><span>FSM</span><span>Algoritmo genético</span><span>Minimax α–β</span>
+                    </div>
+
+                    <div class="profile-strip">
+                        <div><span>Moedas</span><strong><b>◈</b> <span id="menuCoins">0</span></strong></div>
+                        <div><span>Diamantes</span><strong><b>◆</b> <span id="menuDiamonds">0</span></strong></div>
+                        <div><span>Geração IA</span><strong><b>⌁</b> <span id="menuGeneration">1</span></strong></div>
+                    </div>
+                </div>
+
+                <div class="control-panel">
+                    <div class="control-panel__heading">
+                        <div>
+                            <span class="eyebrow">SELECIONE O COMBATE</span>
+                            <h2>Insira uma ficha</h2>
+                        </div>
+                        <button id="btnOpenInfo" class="text-button" type="button">Como a IA funciona?</button>
+                    </div>
+
+                    <fieldset class="mode-selector">
+                        <legend>Modo de jogo</legend>
+                        <label class="mode-option">
+                            <input type="radio" name="gameMode" value="solo" checked>
+                            <span class="mode-option__icon">◎</span>
+                            <span><strong>Solo</strong><small>Você contra 9 agentes</small></span>
+                        </label>
+                        <label class="mode-option">
+                            <input type="radio" name="gameMode" value="duo">
+                            <span class="mode-option__icon">◒</span>
+                            <span><strong>Duplas</strong><small>Cooperação multiagente</small></span>
+                        </label>
+                        <label class="mode-option">
+                            <input type="radio" name="gameMode" value="boss">
+                            <span class="mode-option__icon">▲</span>
+                            <span><strong>Titã</strong><small>Minimax com poda alfa-beta</small></span>
+                        </label>
+                    </fieldset>
+
+                    <div id="difficultyGroup" class="field-group">
+                        <label for="difficultySelect">Dificuldade</label>
+                        <div class="select-wrap">
+                            <select id="difficultySelect">
+                                <option value="1">Recruta — mais tolerante</option>
+                                <option value="2" selected>Operador — equilibrado</option>
+                                <option value="3">Veterano — agressivo</option>
+                                <option value="4">Elite — mira e decisão rápidas</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="bossLevelCard" class="boss-level-card is-hidden">
+                        <div><span>Nível do Titã</span><strong id="bossLevelText">1</strong></div>
+                        <p>O Titã adapta sua decisão tática com uma busca minimax de profundidade limitada.</p>
+                    </div>
+
+                    <button id="btnPlay" class="primary-action" type="button"><span>COMEÇAR BATALHA</span><b>→</b></button>
+
+                    <div class="secondary-actions">
+                        <button id="btnStore" type="button"><span>▣</span> Arsenal</button>
+                        <button id="btnPass" type="button"><span>◇</span> Passe de batalha</button>
+                        <button id="btnReset" type="button"><span>↺</span> Reiniciar progresso</button>
+                    </div>
+
+                    <div class="controls-note">
+                        <span><kbd>WASD</kbd> mover</span><span><kbd>Mouse</kbd> mirar</span><span><kbd>Click</kbd> atirar</span><span><kbd>Espaço</kbd> esquiva</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="screenStore" class="screen">
+            <div class="content-shell">
+                <header class="content-header">
+                    <button class="back-button" data-back-main type="button">← Voltar</button>
+                    <div><span class="eyebrow">LOJA GALÁCTICA</span><h2>Arsenal e melhorias</h2><p>Compras são salvas no navegador e aplicadas nas próximas partidas.</p></div>
+                    <div class="currency-chip">◈ <span id="storeCoins">0</span></div>
+                </header>
+                <div id="storeGrid" class="store-grid"></div>
+            </div>
+        </section>
+
+        <section id="screenPass" class="screen">
+            <div class="content-shell">
+                <header class="content-header">
+                    <button class="back-button" data-back-main type="button">← Voltar</button>
+                    <div><span class="eyebrow">ROTA ESTELAR</span><h2>Passe de batalha</h2><p>Complete missões, receba diamantes e desbloqueie recompensas.</p></div>
+                    <div class="currency-chip currency-chip--diamond">◆ <span id="passDiamonds">0</span></div>
+                </header>
+                <div class="pass-layout">
+                    <section>
+                        <div class="section-heading"><h3>Missões ativas</h3><span id="passTierLabel">Patamar 0 / 20</span></div>
+                        <div id="missionList" class="mission-list"></div>
+                    </section>
+                    <section>
+                        <div class="section-heading"><h3>Trilha de recompensas</h3><button id="btnBuyVip" class="outline-button" type="button">Ativar VIP</button></div>
+                        <div id="tierTrack" class="tier-track"></div>
+                    </section>
+                </div>
+            </div>
+        </section>
+
+        <section id="screenInfo" class="screen">
+            <div class="content-shell info-shell">
+                <header class="content-header">
+                    <button class="back-button" data-back-main type="button">← Voltar</button>
+                    <div><span class="eyebrow">ARQUIVO DE BORDO</span><h2>Sistemas de inteligência da arena</h2><p>Os sistemas abaixo funcionam simultaneamente durante a partida.</p></div>
+                </header>
+                <div class="info-grid">
+                    <article><span>01</span><h3>Máquina de estados</h3><p>WANDER, ATTACK, FLEE e SEARCH organizam o comportamento reativo. Estados extras cuidam da zona e dos itens.</p></article>
+                    <article><span>02</span><h3>Linha de visão e predição</h3><p>Paredes bloqueiam percepção e disparos. A mira estima a posição futura do alvo e considera o padrão de esquiva observado.</p></article>
+                    <article><span>03</span><h3>Busca A*</h3><p>A arena é convertida em uma grade navegável. O caminho é recalculado para contornar paredes, investigar posições e alcançar caixas.</p></article>
+                    <article><span>04</span><h3>Evolução genética</h3><p>Dano, eliminações, sobrevivência e itens formam o fitness. Os melhores genomas geram a população da partida seguinte.</p></article>
+                    <article><span>05</span><h3>Coordenação multiagente</h3><p>Bots compartilham a última posição conhecida, recebem papéis de supressão, flanco ou reconhecimento e evitam aglomeração.</p></article>
+                    <article><span>06</span><h3>Minimax α–β</h3><p>O Titã avalia ações táticas discretas contra respostas prováveis do jogador, descartando ramos irrelevantes com poda alfa-beta.</p></article>
+                </div>
+            </div>
+        </section>
+
+        <section id="screenPause" class="screen screen--modal">
+            <div class="dialog-card">
+                <span class="eyebrow">ARCADE PAUSADO</span>
+                <h2>Jogo congelado</h2>
+                <p>A simulação e os agentes estão congelados.</p>
+                <button id="btnResume" class="primary-action" type="button"><span>CONTINUAR</span><b>→</b></button>
+                <button id="btnLeaveMatch" class="ghost-action" type="button">Abandonar e voltar ao menu</button>
+            </div>
+        </section>
+
+        <section id="screenGameOver" class="screen screen--modal">
+            <div class="dialog-card result-card">
+                <span id="resultKicker" class="eyebrow">RESULTADO DA BATALHA</span>
+                <h2 id="resultTitle">Fim de jogo</h2>
+                <p id="resultSubtitle">Resumo da partida</p>
+                <div class="result-grid">
+                    <div><span>Colocação</span><strong id="resultPlacement">—</strong></div>
+                    <div><span>Eliminações</span><strong id="resultKills">0</strong></div>
+                    <div><span>Dano causado</span><strong id="resultDamage">0</strong></div>
+                    <div><span>Moedas</span><strong id="resultCoins">+0</strong></div>
+                </div>
+                <div class="evolution-callout">
+                    <span>NOVA GERAÇÃO CRIADA</span>
+                    <p id="resultEvolution">A próxima geração de bots foi produzida.</p>
+                </div>
+                <button id="btnBackAfterGame" class="primary-action" type="button"><span>VOLTAR AO ARCADE</span><b>→</b></button>
+            </div>
+        </section>
+    </div>
+
+    <script src="js/config.js" defer></script>
+    <script src="js/save.js" defer></script>
+    <script src="js/entities.js" defer></script>
+    <script src="js/ai.js" defer></script>
+    <script src="js/ui-effects.js" defer></script>
+    <script src="js/game.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    min-width: 320px;
+    height: 100%;
+}
+
+html {
+    background: var(--space-1000);
+}
+
+body {
+    margin: 0;
+    overflow: hidden;
+    background: var(--space-1000);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 16px;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+}
+
+button,
+select,
+input {
+    font: inherit;
+}
+
+button {
+    color: inherit;
+}
+
+button,
+label,
+select {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+    outline: 3px solid var(--amber);
+    outline-offset: 3px;
+}
+
+button:disabled {
+    cursor: not-allowed;
+}
+
+::selection {
+    background: var(--pink);
+    color: #fff;
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(4, 0, 8, .72);
+}
+
+::-webkit-scrollbar-thumb {
+    border: 2px solid rgba(4, 0, 8, .72);
+    background: linear-gradient(var(--purple), var(--pink));
+}
+
+#gameCanvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    background: var(--space-1000);
+    cursor: crosshair;
+    image-rendering: pixelated;
+}
+
+.is-hidden {
+    display: none !important;
+}
+
+.eyebrow {
+    display: block;
+    color: var(--cyan);
+    font-family: var(--font-data);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .18em;
+    line-height: 1.35;
+    text-transform: uppercase;
+    text-shadow: 0 0 12px rgba(45, 226, 255, .5);
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+    overflow-wrap: anywhere;
+}
+
+kbd {
+    display: inline-grid;
+    min-width: 28px;
+    min-height: 24px;
+    place-items: center;
+    padding: 3px 7px;
+    border: 1px solid rgba(255, 255, 255, .28);
+    border-bottom-width: 3px;
+    border-radius: 3px;
+    background: #160523;
+    color: var(--cyan-bright);
+    font-family: var(--font-data);
+    font-size: 11px;
+    font-weight: 800;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .65), 0 0 12px rgba(45, 226, 255, .13);
+}

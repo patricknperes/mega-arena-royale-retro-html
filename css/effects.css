@@ -1,0 +1,212 @@
+.ambient-grid {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    opacity: .18;
+    background:
+        linear-gradient(rgba(45, 226, 255, .08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(181, 108, 255, .07) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: radial-gradient(circle at center, black 0 35%, transparent 84%);
+}
+
+.space-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 50% 118%, rgba(255, 79, 163, .14), transparent 34%),
+        linear-gradient(180deg, #0b0014 0%, #12001f 48%, #07000e 100%);
+}
+
+.space-backdrop__nebula {
+    position: absolute;
+    inset: -18%;
+    opacity: .75;
+    filter: blur(34px);
+    background:
+        radial-gradient(ellipse at 18% 26%, rgba(79, 124, 255, .19), transparent 23%),
+        radial-gradient(ellipse at 78% 18%, rgba(255, 79, 163, .18), transparent 22%),
+        radial-gradient(ellipse at 68% 78%, rgba(159, 85, 255, .18), transparent 27%),
+        radial-gradient(ellipse at 28% 82%, rgba(45, 226, 255, .10), transparent 20%);
+    translate: var(--parallax-x) var(--parallax-y);
+    animation: nebula-drift 18s ease-in-out infinite alternate;
+}
+
+.space-backdrop__stars {
+    position: absolute;
+    inset: 0;
+    opacity: .72;
+    background-repeat: repeat;
+}
+
+.space-backdrop__stars--far {
+    background-image:
+        radial-gradient(circle, rgba(255, 255, 255, .95) 0 1px, transparent 1.5px),
+        radial-gradient(circle, rgba(139, 245, 255, .8) 0 1px, transparent 1.5px),
+        radial-gradient(circle, rgba(255, 216, 77, .75) 0 1px, transparent 1.5px);
+    background-size: 83px 83px, 137px 137px, 211px 211px;
+    background-position: 13px 17px, 57px 31px, 102px 89px;
+    animation: stars-far 32s linear infinite;
+}
+
+.space-backdrop__stars--near {
+    opacity: .58;
+    background-image:
+        linear-gradient(90deg, transparent 47%, rgba(255, 255, 255, .85) 48% 52%, transparent 53%),
+        linear-gradient(transparent 47%, rgba(255, 255, 255, .85) 48% 52%, transparent 53%);
+    background-size: 173px 173px, 173px 173px;
+    background-position: 21px 39px, 21px 39px;
+    mask-image: radial-gradient(circle at center, transparent 0 22%, black 55%, transparent 92%);
+    animation: stars-near 20s linear infinite;
+}
+
+.space-backdrop__planet {
+    position: absolute;
+    border: 4px solid rgba(255, 255, 255, .14);
+    border-radius: 50%;
+    image-rendering: pixelated;
+    box-shadow:
+        inset -18px -16px 0 rgba(0, 0, 0, .28),
+        inset 12px 8px 0 rgba(255, 255, 255, .08),
+        0 0 34px currentColor;
+}
+
+.space-backdrop__planet::before,
+.space-backdrop__planet::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .13);
+}
+
+.space-backdrop__planet::before {
+    width: 18%;
+    height: 18%;
+    left: 24%;
+    top: 18%;
+    box-shadow: 38px 28px 0 rgba(0, 0, 0, .16), -12px 48px 0 rgba(255, 255, 255, .07);
+}
+
+.space-backdrop__planet::after {
+    width: 38%;
+    height: 8%;
+    left: 31%;
+    top: 62%;
+    transform: rotate(-12deg);
+}
+
+.space-backdrop__planet--left {
+    width: 160px;
+    aspect-ratio: 1;
+    left: -48px;
+    bottom: 7%;
+    color: rgba(255, 79, 163, .3);
+    background: linear-gradient(145deg, #ff744d, #d53284 48%, #6b217f);
+    animation: planet-float 8s steps(36, end) infinite alternate;
+}
+
+.space-backdrop__planet--right {
+    width: 92px;
+    aspect-ratio: 1;
+    right: 5%;
+    top: 11%;
+    color: rgba(45, 226, 255, .25);
+    background: linear-gradient(145deg, #2de2ff, #5c4fff 54%, #42195c);
+    translate: var(--parallax-x) var(--parallax-y);
+    animation: planet-float 11s steps(42, end) infinite alternate-reverse;
+}
+
+.space-backdrop__orbit {
+    position: absolute;
+    width: min(70vw, 920px);
+    aspect-ratio: 2.4 / 1;
+    left: 50%;
+    top: 52%;
+    transform: translate(-50%, -50%) rotate(-8deg);
+    border: 1px solid rgba(45, 226, 255, .11);
+    border-radius: 50%;
+    box-shadow: 0 0 0 26px rgba(181, 108, 255, .018), 0 0 0 76px rgba(255, 79, 163, .012);
+}
+
+.space-backdrop__scanlines,
+.screen::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    pointer-events: none;
+    background: repeating-linear-gradient(180deg, transparent 0 3px, rgba(255, 255, 255, .018) 4px, transparent 5px);
+    mix-blend-mode: screen;
+}
+
+.screen::before {
+    position: fixed;
+    inset: 0;
+    content: "";
+    pointer-events: none;
+    background:
+        linear-gradient(90deg, transparent 49.7%, rgba(45, 226, 255, .035) 50%, transparent 50.3%),
+        linear-gradient(transparent 49.7%, rgba(181, 108, 255, .032) 50%, transparent 50.3%);
+    background-size: 64px 64px;
+    opacity: .35;
+}
+
+.pixel-corners,
+.menu-shell,
+.content-shell,
+.dialog-card,
+.hud-card,
+.ai-panel,
+.ability-slot,
+.store-card,
+.mission-card,
+.tier-row {
+    clip-path: polygon(0 10px, 10px 10px, 10px 0, calc(100% - 10px) 0, calc(100% - 10px) 10px, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 10px calc(100% - 10px), 0 calc(100% - 10px));
+}
+
+@keyframes nebula-drift {
+    from { transform: translate3d(-2%, -1%, 0) scale(1); }
+    to { transform: translate3d(3%, 2%, 0) scale(1.06); }
+}
+
+@keyframes stars-far {
+    to { background-position: 13px 100px, 57px 168px, 102px 300px; }
+}
+
+@keyframes stars-near {
+    to { background-position: 21px 212px, 21px 212px; }
+}
+
+@keyframes planet-float {
+    from { transform: translateY(-6px); }
+    to { transform: translateY(8px); }
+}
+
+@keyframes pixel-pulse {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.35); }
+}
+
+@keyframes arcade-in {
+    from { opacity: 0; transform: translateY(12px) scale(.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes toast-in {
+    from { opacity: 0; transform: translateX(26px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
